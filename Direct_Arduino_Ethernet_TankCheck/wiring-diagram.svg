@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="820" viewBox="0 0 1200 820">
+  <rect width="1200" height="820" fill="#f6f8fb"/>
+  <text x="600" y="42" text-anchor="middle" font-family="Arial" font-size="28" font-weight="700" fill="#1f2937">Direct Arduino Ethernet Tank Checker Wiring</text>
+
+  <rect x="455" y="105" width="310" height="455" rx="16" fill="#ffffff" stroke="#334155" stroke-width="3"/>
+  <text x="610" y="140" text-anchor="middle" font-family="Arial" font-size="22" font-weight="700" fill="#111827">Arduino Uno</text>
+  <text x="610" y="168" text-anchor="middle" font-family="Arial" font-size="16" fill="#475569">Ethernet Shield mounted on top</text>
+
+  <rect x="505" y="188" width="210" height="86" rx="10" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>
+  <text x="610" y="224" text-anchor="middle" font-family="Arial" font-size="18" font-weight="700" fill="#075985">Ethernet Shield</text>
+  <text x="610" y="250" text-anchor="middle" font-family="Arial" font-size="14" fill="#075985">RJ45 + microSD</text>
+
+  <rect x="548" y="292" width="124" height="54" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+  <text x="610" y="325" text-anchor="middle" font-family="Arial" font-size="16" font-weight="700" fill="#166534">SD Card</text>
+
+  <rect x="860" y="155" width="230" height="130" rx="12" fill="#ffffff" stroke="#0284c7" stroke-width="3"/>
+  <text x="975" y="195" text-anchor="middle" font-family="Arial" font-size="20" font-weight="700" fill="#075985">Router / Switch</text>
+  <text x="975" y="225" text-anchor="middle" font-family="Arial" font-size="15" fill="#075985">Long Ethernet cable</text>
+  <text x="975" y="250" text-anchor="middle" font-family="Arial" font-size="15" fill="#075985">to RJ45 port</text>
+  <line x1="715" y1="231" x2="860" y2="220" stroke="#0284c7" stroke-width="7"/>
+  <text x="786" y="207" text-anchor="middle" font-family="Arial" font-size="13" fill="#075985">Ethernet</text>
+
+  <rect x="90" y="95" width="230" height="610" rx="20" fill="#eef2f7" stroke="#64748b" stroke-width="5"/>
+  <rect x="104" y="650" width="202" height="42" fill="#38bdf8" opacity="0.35"/>
+  <rect x="104" y="608" width="202" height="42" fill="#38bdf8" opacity="0.38"/>
+  <rect x="104" y="566" width="202" height="42" fill="#38bdf8" opacity="0.41"/>
+  <rect x="104" y="524" width="202" height="42" fill="#38bdf8" opacity="0.44"/>
+  <rect x="104" y="482" width="202" height="42" fill="#38bdf8" opacity="0.47"/>
+  <rect x="104" y="440" width="202" height="42" fill="#38bdf8" opacity="0.50"/>
+  <rect x="104" y="398" width="202" height="42" fill="#38bdf8" opacity="0.53"/>
+  <rect x="104" y="356" width="202" height="42" fill="#38bdf8" opacity="0.56"/>
+  <rect x="104" y="314" width="202" height="42" fill="#38bdf8" opacity="0.59"/>
+  <rect x="104" y="272" width="202" height="42" fill="#38bdf8" opacity="0.62"/>
+  <rect x="104" y="230" width="202" height="42" fill="#38bdf8" opacity="0.65"/>
+  <rect x="104" y="188" width="202" height="42" fill="#38bdf8" opacity="0.68"/>
+  <rect x="104" y="146" width="202" height="42" fill="#38bdf8" opacity="0.71"/>
+  <text x="205" y="735" text-anchor="middle" font-family="Arial" font-size="18" font-weight="700" fill="#334155">Water Tank Probes</text>
+
+  <line x1="112" y1="676" x2="455" y2="505" stroke="#475569" stroke-width="2"/>
+  <line x1="112" y1="634" x2="455" y2="485" stroke="#475569" stroke-width="2"/>
+  <line x1="112" y1="592" x2="455" y2="465" stroke="#475569" stroke-width="2"/>
+  <line x1="112" y1="550" x2="455" y2="445" stroke="#475569" stroke-width="2"/>
+  <line x1="112" y1="508" x2="455" y2="425" stroke="#475569" stroke-width="2"/>
+  <line x1="112" y1="466" x2="455" y2="405" stroke="#475569" stroke-width="2"/>
+  <line x1="112" y1="424" x2="455" y2="385" stroke="#475569" stroke-width="2"/>
+  <line x1="112" y1="382" x2="455" y2="365" stroke="#475569" stroke-width="2"/>
+  <line x1="112" y1="340" x2="455" y2="345" stroke="#475569" stroke-width="2"/>
+  <line x1="112" y1="298" x2="455" y2="325" stroke="#475569" stroke-width="2"/>
+  <line x1="112" y1="256" x2="455" y2="305" stroke="#475569" stroke-width="2"/>
+  <line x1="112" y1="214" x2="455" y2="285" stroke="#475569" stroke-width="2"/>
+  <line x1="112" y1="172" x2="455" y2="265" stroke="#475569" stroke-width="2"/>
+
+  <g font-family="Arial" font-size="14" fill="#111827">
+    <text x="123" y="681">Level 1 bottom -> D2</text>
+    <text x="123" y="639">Level 2 -> D3</text>
+    <text x="123" y="597">Level 3 -> D5</text>
+    <text x="123" y="555">Level 4 -> D6</text>
+    <text x="123" y="513">Level 5 -> D7</text>
+    <text x="123" y="471">Level 6 -> D8</text>
+    <text x="123" y="429">Level 7 -> D9</text>
+    <text x="123" y="387">Level 8 -> A0</text>
+    <text x="123" y="345">Level 9 -> A1</text>
+    <text x="123" y="303">Level 10 -> A2</text>
+    <text x="123" y="261">Level 11 -> A3</text>
+    <text x="123" y="219">Level 12 -> A4</text>
+    <text x="123" y="177">Level 13 top -> A5</text>
+  </g>
+
+  <g font-family="Arial" font-size="14" fill="#0f172a">
+    <text x="475" y="509">D2</text>
+    <text x="475" y="489">D3</text>
+    <text x="475" y="469">D5</text>
+    <text x="475" y="449">D6</text>
+    <text x="475" y="429">D7</text>
+    <text x="475" y="409">D8</text>
+    <text x="475" y="389">D9</text>
+    <text x="475" y="369">A0</text>
+    <text x="475" y="349">A1</text>
+    <text x="475" y="329">A2</text>
+    <text x="475" y="309">A3</text>
+    <text x="475" y="289">A4</text>
+    <text x="475" y="269">A5</text>
+  </g>
+
+  <line x1="306" y1="704" x2="455" y2="535" stroke="#111827" stroke-width="4"/>
+  <circle cx="306" cy="704" r="6" fill="#111827"/>
+  <text x="210" y="762" text-anchor="middle" font-family="Arial" font-size="15" fill="#111827">Common reference probe connects to Arduino GND</text>
+  <text x="475" y="539" font-family="Arial" font-size="14" font-weight="700" fill="#111827">GND</text>
+
+  <rect x="810" y="420" width="310" height="190" rx="12" fill="#fff7ed" stroke="#f97316" stroke-width="2"/>
+  <text x="965" y="455" text-anchor="middle" font-family="Arial" font-size="18" font-weight="700" fill="#9a3412">Reserved Uno Pins</text>
+  <text x="835" y="490" font-family="Arial" font-size="15" fill="#9a3412">D4: SD card chip select</text>
+  <text x="835" y="518" font-family="Arial" font-size="15" fill="#9a3412">D10: Ethernet chip select</text>
+  <text x="835" y="546" font-family="Arial" font-size="15" fill="#9a3412">D11-D13: SPI bus</text>
+  <text x="835" y="574" font-family="Arial" font-size="15" fill="#9a3412">D0-D1: Serial upload/debug</text>
+
+  <rect x="455" y="590" width="310" height="82" rx="10" fill="#ffffff" stroke="#16a34a" stroke-width="2"/>
+  <text x="610" y="622" text-anchor="middle" font-family="Arial" font-size="16" font-weight="700" fill="#166534">Logic</text>
+  <text x="610" y="648" text-anchor="middle" font-family="Arial" font-size="14" fill="#166534">Wet = pin reads LOW = 0</text>
+  <text x="610" y="668" text-anchor="middle" font-family="Arial" font-size="14" fill="#166534">Dry = internal pullup reads HIGH = 1</text>
+</svg>

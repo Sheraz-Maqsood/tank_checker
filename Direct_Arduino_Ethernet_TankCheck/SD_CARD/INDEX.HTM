@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Water Tank Level Monitor</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      background-color: #f0f4f7;
+      margin: 0;
+      padding: 0;
+    }
+
+    .container {
+      padding: 20px;
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    .tank-container {
+      position: relative;
+      margin: 20px auto;
+      width: 150px;
+      height: 390px;
+      background: #f0f0f0;
+      border-radius: 10px;
+      border: 4px solid #999;
+      overflow: hidden;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+      display: flex;
+      flex-direction: column-reverse;
+    }
+
+    .water-level {
+      height: 30px;
+      width: 100%;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+      box-sizing: border-box;
+      transition: background-color 0.3s;
+    }
+
+    .level-text {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 1.5em;
+      font-weight: bold;
+      color: #333;
+      background: rgba(255, 255, 255, 0.7);
+      padding: 5px 10px;
+      border-radius: 5px;
+    }
+
+    .logs {
+      margin-top: 20px;
+      padding: 10px;
+      background-color: #f9f9f9;
+      border-radius: 8px;
+      border: 2px solid #ddd;
+    }
+
+    .pin-info {
+      margin-top: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .pin-item {
+      padding: 5px 10px;
+      background: #eee;
+      border-radius: 5px;
+      font-size: 0.9em;
+    }
+
+    .pin-item.active {
+      background: #4CAF50;
+      color: white;
+    }
+
+    .status-indicator {
+      display: inline-flex;
+      align-items: center;
+      margin-bottom: 20px;
+      padding: 10px 20px;
+      border-radius: 50px;
+      background: #fff;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+      font-weight: bold;
+      transition: all 0.3s ease;
+    }
+
+    .status-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      margin-right: 10px;
+      background-color: #f44336;
+      transition: background-color 0.2s, box-shadow 0.2s;
+    }
+
+    .status-indicator.live .status-dot {
+      background-color: #4CAF50;
+      box-shadow: 0 0 8px #4CAF50;
+    }
+
+    .status-indicator.live {
+      border: 1px solid #4CAF50;
+      color: #2e7d32;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <h1>Water Tank Level Monitor</h1>
+
+    <div class="status-indicator" id="statusIndicator">
+      <div class="status-dot"></div>
+      <span id="statusText">NO SIGNAL FROM ARDUINO</span>
+    </div>
+
+    <div class="tank-container" id="tankContainer">
+      <div class="level-text" id="tankPercentage">0%</div>
+    </div>
+
+    <div class="pin-info" id="pinInfo"></div>
+
+    <div class="logs">
+      <p class="log-p" id="logP">Waiting for data...</p>
+    </div>
+  </div>
+
+  <script>
+    const tankContainer = document.getElementById('tankContainer');
+    const tankPercentage = document.getElementById('tankPercentage');
+    const logElement = document.getElementById('logP');
+    const pinInfoElement = document.getElementById('pinInfo');
+    const statusIndicator = document.getElementById('statusIndicator');
+    const statusText = document.getElementById('statusText');
+
+    // Probe order is bottom to top of the tank.
+    const pinNumbers = ['D2', 'D3', 'D5', 'D6', 'D7', 'D8', 'D9', 'A0', 'A1', 'A2', 'A3', 'A4', 'A5'];
+    const totalLevels = pinNumbers.length;
+    let previousUpdateMillis = -1;
+    let signalTimeout;
+
+    function createWaterLevels() {
+      tankContainer.innerHTML = '';
+      tankContainer.appendChild(tankPercentage);
+
+      for (let i = 0; i < totalLevels; i++) {
+        const level = document.createElement('div');
+        level.className = 'water-level';
+        level.id = `level-${i}`;
+        level.style.backgroundColor = 'transparent';
+        tankContainer.appendChild(level);
+      }
+    }
+
+    function updateTankLevels(pinStates) {
+      const states = pinStates.split(',');
+      let activeCount = 0;
+
+      for (let i = 0; i < totalLevels; i++) {
+        const level = document.getElementById(`level-${i}`);
+        const state = states[i];
+
+        if (state === '0') {
+          const hue = i * (240 / totalLevels);
+          level.style.backgroundColor = `hsl(${hue}, 100%, 50%)`;
+          activeCount++;
+        } else {
+          level.style.backgroundColor = 'transparent';
+        }
+      }
+
+      const percentage = Math.round((activeCount / totalLevels) * 100);
+      tankPercentage.textContent = `${percentage}%`;
+      updatePinInfo(states);
+      logMessage(`Water levels updated. Active sensors: ${activeCount}/${totalLevels} (${percentage}%)`);
+    }
+
+    function updatePinInfo(states) {
+      pinInfoElement.innerHTML = '';
+
+      pinNumbers.forEach((pinNumber, index) => {
+        const state = states[index] || '1';
+        const pinItem = document.createElement('div');
+        pinItem.className = `pin-item ${state === '0' ? 'active' : ''}`;
+        pinItem.textContent = `Level ${index + 1}: Pin ${pinNumber} (${state === '0' ? 'Wet' : 'Dry'})`;
+        pinInfoElement.appendChild(pinItem);
+      });
+    }
+
+    function logMessage(message) {
+      console.log(message);
+      logElement.textContent = message;
+    }
+
+    function setLiveStatus(isLive) {
+      if (isLive) {
+        statusIndicator.classList.add('live');
+        statusText.textContent = 'LIVE SIGNAL (Arduino Connected)';
+        clearTimeout(signalTimeout);
+        signalTimeout = setTimeout(() => setLiveStatus(false), 3000);
+      } else {
+        statusIndicator.classList.remove('live');
+        statusText.textContent = 'NO SIGNAL FROM ARDUINO';
+      }
+    }
+
+    createWaterLevels();
+
+    setInterval(() => {
+      fetch('/tank-level')
+        .then(response => response.json())
+        .then(data => {
+          const currentUpdateMillis = data.last_update_millis;
+
+          if (currentUpdateMillis !== undefined && currentUpdateMillis !== previousUpdateMillis) {
+            setLiveStatus(true);
+            previousUpdateMillis = currentUpdateMillis;
+          }
+
+          if (data.tank_level && data.tank_level.length > 0) {
+            updateTankLevels(data.tank_level);
+          }
+        })
+        .catch(error => {
+          console.error('Error fetching data:', error);
+          logMessage('Error fetching data. Check connection to Arduino.');
+          setLiveStatus(false);
+        });
+    }, 1000);
+  </script>
+</body>
+
+</html>
