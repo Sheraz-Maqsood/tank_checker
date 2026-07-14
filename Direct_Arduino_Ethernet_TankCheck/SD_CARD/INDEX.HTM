@@ -24,7 +24,7 @@
       position: relative;
       margin: 20px auto;
       width: 150px;
-      height: 390px;
+      height: 360px;
       background: #f0f0f0;
       border-radius: 10px;
       border: 4px solid #999;
@@ -35,7 +35,7 @@
     }
 
     .water-level {
-      height: 30px;
+      height: 40px;
       width: 100%;
       border-bottom: 1px solid rgba(255, 255, 255, 0.3);
       box-sizing: border-box;
@@ -144,8 +144,8 @@
     const statusIndicator = document.getElementById('statusIndicator');
     const statusText = document.getElementById('statusText');
 
-    // Probe order is bottom to top of the tank.
-    const pinNumbers = ['D2', 'D3', 'D5', 'D6', 'D7', 'D8', 'D9', 'A0', 'A1', 'A2', 'A3', 'A4', 'A5'];
+    // Sensing probe order is bottom to top of the tank. The base/common rod connects to GND.
+    const pinNumbers = ['D2', 'D3', 'D5', 'D6', 'D7', 'D8', 'D9', 'A0', 'A1'];
     const totalLevels = pinNumbers.length;
     let previousUpdateMillis = -1;
     let signalTimeout;

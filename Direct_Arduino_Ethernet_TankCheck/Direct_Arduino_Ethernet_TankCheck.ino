@@ -8,10 +8,11 @@ IPAddress ip(192, 168, 10, 222);
 EthernetServer server(80);
 File webFile;
 
-// Probe order is bottom to top of the tank.
+// Sensing probe order is bottom to top of the tank.
+// The separate base/common graphite rod connects to GND.
 // Pins 4 and 10-13 are reserved by the Ethernet shield/SD card.
 // Pins 0 and 1 are left free for Serial upload/debugging.
-const uint8_t probePins[] = { 2, 3, 5, 6, 7, 8, 9, A0, A1, A2, A3, A4, A5 };
+const uint8_t probePins[] = { 2, 3, 5, 6, 7, 8, 9, A0, A1 };
 const uint8_t totalProbes = sizeof(probePins) / sizeof(probePins[0]);
 
 unsigned long lastReadTime = 0;

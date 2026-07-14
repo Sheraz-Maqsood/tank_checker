@@ -1,6 +1,6 @@
 # Direct Arduino Ethernet Tank Check
 
-This version removes the ESP32. The tank probes connect directly to the Arduino Uno, and the Arduino Ethernet shield serves the same dashboard/API from the SD card.
+This version removes the ESP32. The 10 graphite probe ends connect directly to the Arduino Uno setup: 1 base/common rod goes to `GND`, and 9 sensing rods go to safe Arduino input pins. The Arduino Ethernet shield serves the same dashboard/API from the SD card.
 
 ## Files
 
@@ -18,27 +18,24 @@ This version removes the ESP32. The tank probes connect directly to the Arduino 
 
 - `0` = Wet / water detected
 - `1` = Dry / no water
-- Each probe pin uses `INPUT_PULLUP`, so every probe wire should be pulled to `GND` through the water/common reference when wet.
+- Each sensing pin uses `INPUT_PULLUP`, so every sensing rod is pulled to `GND` through the water and the base/common graphite rod when wet.
 
 ## Pin Mapping
 
-Probe order is from the bottom of the tank to the top.
+The base/common graphite rod connects to Arduino `GND`. The 9 sensing rods are ordered from the bottom of the tank to the top.
 
-| Tank Level | Arduino Pin | Position |
+| Connection | Arduino Pin | Position |
 |---:|---|---|
-| 1 | D2 | Bottom / lowest probe |
-| 2 | D3 | Above level 1 |
-| 3 | D5 | Above level 2 |
-| 4 | D6 | Above level 3 |
-| 5 | D7 | Above level 4 |
-| 6 | D8 | Above level 5 |
-| 7 | D9 | Above level 6 |
-| 8 | A0 | Above level 7 |
-| 9 | A1 | Above level 8 |
-| 10 | A2 | Above level 9 |
-| 11 | A3 | Above level 10 |
-| 12 | A4 | Above level 11 |
-| 13 | A5 | Top / highest probe |
+| Base/Common | GND | Lowest/common graphite rod |
+| Level 1 | D2 | Lowest sensing rod |
+| Level 2 | D3 | Above level 1 |
+| Level 3 | D5 | Above level 2 |
+| Level 4 | D6 | Above level 3 |
+| Level 5 | D7 | Above level 4 |
+| Level 6 | D8 | Above level 5 |
+| Level 7 | D9 | Above level 6 |
+| Level 8 | A0 | Above level 7 |
+| Level 9 | A1 | Top / highest sensing rod |
 
 ## Reserved Pins
 
@@ -51,7 +48,7 @@ Do not use these pins for tank probes on an Uno with Ethernet shield:
 
 ## Important Hardware Note
 
-An Arduino Uno with Ethernet shield has enough safe pins for 13 direct probes. If you need the old 19 or 20 probe count, use one of these options:
+This 1 base + 9 sensing rod layout is safe for an Arduino Uno with Ethernet shield because it avoids the reset/serial pins and the Ethernet/SD pins. If you later need more than 9 sensing levels, use one of these options:
 
 - Arduino Mega with Ethernet shield
 - I/O expander such as MCP23017
