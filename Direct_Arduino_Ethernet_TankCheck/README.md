@@ -19,6 +19,7 @@ This version removes the ESP32. The 10 graphite probe ends connect directly to t
 - `0` = Wet / water detected
 - `1` = Dry / no water
 - Each sensing pin uses `INPUT_PULLUP`, so every sensing rod is pulled to `GND` through the water and the base/common graphite rod when wet.
+- The firmware now samples each probe multiple times, remembers wet readings, and fills all lower levels when a higher level is wet. This prevents the dashboard from flickering dry every time one probe misses a weak wet signal.
 
 ## Pin Mapping
 
@@ -59,3 +60,16 @@ This 1 base + 9 sensing rod layout is safe for an Arduino Uno with Ethernet shie
 Use a normal Ethernet cable from the Ethernet shield RJ45 port to your router/switch. The long cable is for network communication only. It does not change the probe wiring.
 
 Keep the tank probe wires as short and clean as practical. If the probe wires are long, readings can become noisy; add a stable common ground/reference probe in the tank and consider small debounce/filtering if the display flickers.
+
+## Stability Fixes If Wet Shows Dry
+
+Your videos show the Arduino/web dashboard staying connected while the sensor values read dry most of the time. That means the problem is very likely in the probe electrical path, not the web page.
+
+Apply these fixes before uploading/testing again:
+
+1. Confirm the base/common graphite rod wire is connected to Arduino `GND`, not `5V`, `3.3V`, `VIN`, or shield ground only.
+2. Confirm there is no connection to `D0`, `D1`, `D4`, `D10`, `D11`, `D12`, or `D13`.
+3. Scrape/sand the graphite contact points and make the wire-to-graphite joints tight. Loose graphite joints can work for a few minutes and then fail.
+4. Keep sensing wires away from the Ethernet cable and power wires where possible.
+5. If the tank water is clean/low-conductivity, the Uno internal pull-up can be too strong. For the most reliable hardware fix, add one `470k` to `1M` resistor from each sensing pin to `5V`, then set `USE_INTERNAL_PULLUPS` to `0` in the sketch before uploading. Do not add these resistors while leaving `USE_INTERNAL_PULLUPS` as `1`; the internal pull-up will still dominate.
+6. If readings become worse after minutes, that is usually electrode polarization from DC sensing. The current firmware masks short dropouts, but the real hardware cure is weaker pull-ups, clean graphite, and secure common/base grounding.
