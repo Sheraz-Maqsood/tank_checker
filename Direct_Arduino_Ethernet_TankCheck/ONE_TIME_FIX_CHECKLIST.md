@@ -27,12 +27,11 @@ This is designed for your exact symptom: 4-5 rods are actually wet, but only one
 - Copy only `SD_CARD/INDEX.HTM` to the SD card root.
 - Do not use `INDEX.HTMLOLD`; it contains the old 20-pin ESP dashboard map.
 
-## Ethernet Power-On And Reconnection
+## Ethernet Startup
 
-- The updated sketch waits 3 seconds at boot and preserves the original working order: SD first, then Ethernet.
-- W5200/W5500 shields are restarted once when a disconnected link returns.
-- W5100 shields cannot report link state. The sketch makes one delayed startup retry, then leaves the controller stable instead of resetting it every 15 seconds.
-- A failed SD card no longer freezes the Arduino; `/tank-level` can still start and SD initialization is retried.
+- The sketch now uses the exact network startup sequence from the version that worked: D10 setup, SD initialization, `Ethernet.begin()`, then `server.begin()`.
+- There is no delayed boot, link-status polling, SD retry loop, or automatic W5100 reinitialization.
+- If the SD card fails during setup, the sketch intentionally stops just like the known-working version.
 - Keep IP `192.168.10.222` reserved for this Arduino and make sure no other device uses it.
 
 Expected LEDs:
