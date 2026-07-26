@@ -8,6 +8,24 @@ IPAddress ip(192, 168, 10, 222);
 EthernetServer server(80);
 File webFile;
 
+const uint8_t ethernetCsPin = 10;
+const uint8_t sdCsPin = 4;
+
+// Give the Uno, shield, and power supply time to stabilize after power-on.
+const unsigned long ethernetStartupDelayMs = 3000UL;
+const unsigned long ethernetHealthCheckMs = 2000UL;
+const unsigned long ethernetRetryMs = 10000UL;
+const unsigned long w5100OneTimeRetryMs = 30000UL;
+const unsigned long sdRetryMs = 10000UL;
+
+bool sdReady = false;
+bool ethernetHasServedClient = false;
+bool w5100OneTimeRetryDone = false;
+bool linkWasOff = false;
+unsigned long lastEthernetAttempt = 0;
+unsigned long lastEthernetCheck = 0;
+unsigned long lastSdAttempt = 0;
+
 // Sensing probe order is bottom to top of the tank.
 // The separate base/common graphite rod connects to GND.
 // Pins 4 and 10-13 are reserved by the Ethernet shield/SD card.
@@ -31,6 +49,100 @@ bool wetLatch[totalProbes] = { false };
 uint8_t dryReadCount[totalProbes] = { 0 };
 unsigned long lastReadTime = 0;
 
+void startEthernet() {
+  // The SD card and Ethernet controller share SPI. Keep SD deselected
+  // whenever the Ethernet controller is initialized.
+  digitalWrite(sdCsPin, HIGH);
+  Ethernet.init(ethernetCsPin);
+  Ethernet.begin(mac, ip);
+  server.begin();
+
+  lastEthernetAttempt = millis();
+  lastEthernetCheck = lastEthernetAttempt;
+
+  Serial.print(F("Ethernet initialized at: "));
+  Serial.println(Ethernet.localIP());
+
+  switch (Ethernet.hardwareStatus()) {
+    case EthernetW5100:
+      Serial.println(F("Ethernet hardware: W5100"));
+      Serial.println(F("W5100 manages cable reconnection internally."));
+      break;
+    case EthernetW5200:
+      Serial.println(F("Ethernet hardware: W5200"));
+      break;
+    case EthernetW5500:
+      Serial.println(F("Ethernet hardware: W5500"));
+      break;
+    default:
+      Serial.println(F("Ethernet hardware not detected; retrying automatically."));
+      break;
+  }
+}
+
+void startSdCard() {
+  // Keep Ethernet deselected while SD.begin() configures the card.
+  digitalWrite(ethernetCsPin, HIGH);
+  lastSdAttempt = millis();
+  sdReady = SD.begin(sdCsPin);
+
+  if (sdReady) {
+    Serial.println(F("SD card initialized."));
+  } else {
+    Serial.println(F("SD card initialization failed; retrying automatically."));
+  }
+}
+
+void maintainEthernetConnection() {
+  unsigned long now = millis();
+  if (now - lastEthernetCheck < ethernetHealthCheckMs) {
+    return;
+  }
+  lastEthernetCheck = now;
+
+  digitalWrite(sdCsPin, HIGH);
+  EthernetHardwareStatus hardware = Ethernet.hardwareStatus();
+  EthernetLinkStatus link = Ethernet.linkStatus();
+
+  if (hardware == EthernetNoHardware &&
+      now - lastEthernetAttempt >= ethernetRetryMs) {
+    Serial.println(F("Ethernet controller missing; retrying..."));
+    startEthernet();
+    return;
+  }
+
+  // W5200/W5500 can report the physical cable state. Do not repeatedly reset
+  // while unplugged; reinitialize the server once when the link returns.
+  if (link == LinkOFF) {
+    linkWasOff = true;
+    return;
+  }
+
+  if (link == LinkON && linkWasOff) {
+    linkWasOff = false;
+    Serial.println(F("Ethernet link restored; restarting server..."));
+    startEthernet();
+    return;
+  }
+
+  // A W5100 cannot report link state. Give it one extra soft initialization
+  // after startup if no client has reached the server, then leave it stable.
+  if (hardware == EthernetW5100 &&
+      !ethernetHasServedClient &&
+      !w5100OneTimeRetryDone &&
+      now - lastEthernetAttempt >= w5100OneTimeRetryMs) {
+    w5100OneTimeRetryDone = true;
+    Serial.println(F("One-time W5100 startup recovery..."));
+    startEthernet();
+  }
+}
+
+void maintainSdCard() {
+  if (!sdReady && millis() - lastSdAttempt >= sdRetryMs) {
+    startSdCard();
+  }
+}
+
 void setup() {
   Serial.begin(9600);
 
@@ -42,28 +154,29 @@ void setup() {
 #endif
   }
 
-  pinMode(10, OUTPUT); // Ethernet chip-select must stay as output on Uno.
-  digitalWrite(10, HIGH); // Deselect Ethernet while the SD card starts.
+  pinMode(ethernetCsPin, OUTPUT);
+  pinMode(sdCsPin, OUTPUT);
+  digitalWrite(ethernetCsPin, HIGH);
+  digitalWrite(sdCsPin, HIGH);
 
-  if (!SD.begin(4)) {
-    Serial.println(F("SD card failed to initialize."));
-    while (true);
-  }
-  Serial.println(F("SD card initialized."));
+  Serial.println(F("Waiting for Ethernet shield power to stabilize..."));
+  delay(ethernetStartupDelayMs);
 
-  Ethernet.begin(mac, ip);
-  server.begin();
-
-  Serial.print(F("Server is at: "));
-  Serial.println(Ethernet.localIP());
+  // Preserve the original, previously working SPI initialization order.
+  startSdCard();
+  startEthernet();
 }
 
 void loop() {
+  maintainEthernetConnection();
+  maintainSdCard();
+
   EthernetClient client = server.available();
   if (!client) {
     return;
   }
 
+  ethernetHasServedClient = true;
   Serial.println(F("Client connected."));
 
   String request = readRequestLine(client);
@@ -84,6 +197,7 @@ void loop() {
 
 String readRequestLine(EthernetClient &client) {
   String request = "";
+  request.reserve(96);
   unsigned long start = millis();
 
   while (millis() - start < 1000) {
@@ -93,7 +207,9 @@ String readRequestLine(EthernetClient &client) {
         request.trim();
         return request;
       }
-      request += c;
+      if (request.length() < 120) {
+        request += c;
+      }
     }
   }
 
@@ -104,6 +220,7 @@ String readRequestLine(EthernetClient &client) {
 String readTankLevelString() {
   uint8_t wetHits[totalProbes] = { 0 };
   String tankLevel = "";
+  tankLevel.reserve(totalProbes * 2);
 
   for (uint8_t sample = 0; sample < samplesPerRead; sample++) {
     for (uint8_t i = 0; i < totalProbes; i++) {
@@ -145,6 +262,16 @@ String readTankLevelString() {
 }
 
 void serveHtml(EthernetClient &client) {
+  if (!sdReady) {
+    client.println(F("HTTP/1.1 503 Service Unavailable"));
+    client.println(F("Content-Type: text/plain"));
+    client.println(F("Retry-After: 10"));
+    client.println(F("Connection: close"));
+    client.println();
+    client.println(F("SD card is not ready. The Arduino will retry automatically."));
+    return;
+  }
+
   webFile = SD.open("INDEX.HTM");
   if (!webFile) {
     webFile = SD.open("INDEX~1.HTM");

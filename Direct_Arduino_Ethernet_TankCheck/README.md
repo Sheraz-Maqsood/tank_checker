@@ -57,9 +57,36 @@ This 1 base + 9 sensing rod layout is safe for an Arduino Uno with Ethernet shie
 
 ## Long Ethernet Cable
 
-Use a normal Ethernet cable from the Ethernet shield RJ45 port to your router/switch. The long cable is for network communication only. It does not change the probe wiring.
+Use a proper Cat5e or better Ethernet cable from the shield RJ45 port to your router/switch. A 30-40 metre cable is within normal Ethernet distance, but all plugs, twisted pairs, and conductors must be correctly terminated. The long cable is for network communication only. It does not change the probe wiring.
 
 Keep the tank probe wires as short and clean as practical. If the probe wires are long, readings can become noisy; add a stable common ground/reference probe in the tank and consider small debounce/filtering if the display flickers.
+
+## Automatic Ethernet Recovery
+
+The sketch keeps the same static IP and web/API flow, but Ethernet startup is now more defensive:
+
+1. It waits 3 seconds after power-on so the Uno, shield, and supply can stabilize.
+2. It deselects the SD card before starting or checking Ethernet.
+3. It preserves the original known-working order: SD initialization first, then Ethernet.
+4. A failed SD card no longer freezes the Arduino; `/tank-level` can still start and SD initialization is retried.
+5. It retries if the Ethernet controller itself is not detected.
+6. W5200/W5500 shields are restarted once when a disconnected link returns.
+7. A W5100 cannot report cable state, so it receives one delayed startup retry instead of being reset repeatedly. Its PHY handles normal cable reconnection internally.
+
+Use the current official Arduino `Ethernet` library (2.0.2 or newer), because the recovery code uses `Ethernet.hardwareStatus()` and `Ethernet.linkStatus()`.
+
+### What The Shield LEDs Mean
+
+- `PWR`: should stay on.
+- `LINK`: should stay on when the cable and router/switch port have negotiated a link.
+- `100M`: on only when the negotiated speed is 100 Mbps.
+- `FULLD`: on only for full-duplex mode.
+- `RX` / `TX`: blink only when packets are received/sent.
+- `COLL`: should normally remain off; it indicates collisions, not a successful connection.
+
+Code can reinitialize the Ethernet controller, IP address, and server sockets. It cannot repair a cable with a broken pair, a loose RJ45 plug, a weak power supply, or a failed Ethernet PHY. If only `PWR` is on after the automatic retries, test the exact 30-40 m cable with a cable tester and test the Arduino beside the router with a short known-good cable.
+
+For reliable power, use a stable supply with enough current for both the Uno and Ethernet shield. Arduino recommends accounting for the current needed by the board and every attached shield; a good 5 V USB supply rated for at least 1 A is a practical test supply. Do not feed 5 V into the barrel jack.
 
 ## Stability Fixes If Wet Shows Dry
 

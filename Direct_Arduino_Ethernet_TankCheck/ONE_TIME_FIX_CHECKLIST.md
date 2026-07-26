@@ -27,6 +27,24 @@ This is designed for your exact symptom: 4-5 rods are actually wet, but only one
 - Copy only `SD_CARD/INDEX.HTM` to the SD card root.
 - Do not use `INDEX.HTMLOLD`; it contains the old 20-pin ESP dashboard map.
 
+## Ethernet Power-On And Reconnection
+
+- The updated sketch waits 3 seconds at boot and preserves the original working order: SD first, then Ethernet.
+- W5200/W5500 shields are restarted once when a disconnected link returns.
+- W5100 shields cannot report link state. The sketch makes one delayed startup retry, then leaves the controller stable instead of resetting it every 15 seconds.
+- A failed SD card no longer freezes the Arduino; `/tank-level` can still start and SD initialization is retried.
+- Keep IP `192.168.10.222` reserved for this Arduino and make sure no other device uses it.
+
+Expected LEDs:
+
+- `PWR` stays on.
+- `LINK` stays on after a cable connection is negotiated.
+- `RX` and `TX` blink only during traffic.
+- `100M` and `FULLD` depend on the router/switch negotiation.
+- `COLL` should normally stay off.
+
+If only `PWR` is on, first test with a short known-good cable next to the router. If the short cable works but the 30-40 m cable does not, repair/re-terminate or replace the long cable; software cannot create a physical Ethernet link through a bad pair. Also test with a stable 5 V USB supply rated for at least 1 A.
+
 ## Exact Wiring
 
 | Probe End | Arduino Pin |
