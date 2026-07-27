@@ -18,8 +18,11 @@ This version removes the ESP32. The 10 graphite probe ends connect directly to t
 
 - `0` = Wet / water detected
 - `1` = Dry / no water
-- Each sensing pin uses `INPUT_PULLUP`, so every sensing rod is pulled to `GND` through the water and the base/common graphite rod when wet.
-- The firmware now samples each probe multiple times, remembers wet readings, and fills all lower levels when a higher level is wet. This prevents the dashboard from flickering dry every time one probe misses a weak wet signal.
+- Each sensing pin uses `INPUT_PULLUP` while it is being measured, so every sensing rod is pulled to `GND` through the water and the base/common graphite rod when wet.
+- Each probe is sampled 30 times during the current API request. Any LOW hit reports that probe as wet.
+- Wet states are not latched. A probe with no LOW hit in the next scan immediately reports dry.
+- Every probe is reported independently; a wet higher probe no longer forces lower probes to display wet.
+- Internal pull-ups are disabled between scans to reduce continuous DC through the graphite and water.
 
 ## Pin Mapping
 

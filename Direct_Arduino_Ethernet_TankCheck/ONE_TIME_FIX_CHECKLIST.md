@@ -16,10 +16,11 @@ The sketch now:
 
 - Reads each probe 30 times per API request.
 - Treats any short LOW pulse as wet.
-- Keeps a wet level latched until about 60 dry API reads confirm it is really dry.
-- Makes the tank display physically consistent: if level 5 is wet, levels 1-4 are also reported wet.
+- Reports dry immediately on the next scan with no LOW pulse.
+- Reports every probe independently with no wet latch and no forced lower levels.
+- Enables internal pull-ups only during measurement to reduce continuous DC through the graphite and water.
 
-This is designed for your exact symptom: 4-5 rods are actually wet, but only one wet pulse appears occasionally.
+This is designed to catch short wet pulses without keeping a disconnected probe wet afterward.
 
 ## Files To Use
 
